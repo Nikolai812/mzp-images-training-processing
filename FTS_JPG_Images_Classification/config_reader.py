@@ -34,7 +34,7 @@ class ConfigReader:
             'model_file': model_file,
             'predict_from_model_file': predict_from_model_file,
             'epochs': section['epochs'],
-            'output_json': section['output_json'],
+            'output_json_dir': section['output_json_dir'],
             'training_categories': section['training_categories'],
             'data_type': section['data_type']
         }

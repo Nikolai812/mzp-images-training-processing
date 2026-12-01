@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader
 from torchvision import transforms
 from rgb_dataset import RgbDataset
 from fts_dataset import FtsDataset
-import json
+
 from llm_runner import LLMRunner
 
 class PyTorchManager(LLMRunner):
@@ -133,7 +133,3 @@ class PyTorchManager(LLMRunner):
         self.save_results(results)
         return results
 
-    def save_results(self, results):
-        with open(self.output_json, 'w') as f:
-            json.dump(results, f, indent=4)
-        print(f"Results saved to {self.output_json}")

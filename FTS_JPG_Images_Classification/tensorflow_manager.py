@@ -425,14 +425,3 @@ class TensorFlowManager(LLMRunner):
         self.save_results(results)
 
         return results
-
-    def save_results(self, results):
-        output_dir = os.path.dirname(
-            os.path.abspath(self.output_json)
-        )
-        os.makedirs(output_dir, exist_ok=True)
-
-        with open(self.output_json, "w", encoding="utf-8") as file:
-            json.dump(results, file, indent=4)
-
-        print(f"Results saved to {self.output_json}")
