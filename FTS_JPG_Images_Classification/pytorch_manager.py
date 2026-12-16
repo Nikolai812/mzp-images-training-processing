@@ -119,16 +119,29 @@ class PyTorchManager(LLMRunner):
         print(f"Model loaded from {model_path}")
 
     def predict(self):
-        #dataset = RgbDataset(root_dir=self.raw_input_dir, transform=self.transform, is_training=False)
         dataset = self.create_dataset(is_training=False)
         results = {}
+
         with torch.no_grad():
             for image, img_path in dataset:
                 image = image.unsqueeze(0)
                 outputs = self.model(image)
-                _, predicted = torch.max(outputs, 1)
-                main_color = self.classes[predicted[0]]
-                results[os.path.basename(img_path)] = main_color
+
+                # Calculate probabilities for all categories
+                probabilities = torch.softmax(outputs, dim=1)[0]
+
+                # Find the category with the highest probability
+                predicted_idx = torch.argmax(probabilities).item()
+                predicted_category = self.classes[predicted_idx]
+
+                # Build the result for this image
+                results[os.path.basename(img_path)] = {
+                    "predicted_category": predicted_category,
+                    "probabilities": {
+                        category: round(probabilities[i].item(), 6)
+                        for i, category in enumerate(self.classes)
+                    }
+                }
 
         self.save_results(results)
         return results

@@ -1,7 +1,5 @@
 
 import os
-import json
-
 import numpy as np
 import tensorflow as tf
 
@@ -375,13 +373,13 @@ class TensorFlowManager(LLMRunner):
     # ---------------------------------------------------------
     # Prediction
     # ---------------------------------------------------------
-
     def predict(self):
         """
         Classify every supported image in raw_input_dir.
 
         Returns:
-            Dictionary mapping filename to predicted class.
+            Dictionary mapping filename to predicted category
+            and probabilities for all categories.
         """
 
         if self.model is None:
@@ -401,19 +399,22 @@ class TensorFlowManager(LLMRunner):
                 # Add the batch dimension.
                 batch = np.expand_dims(image, axis=0)
 
+                # Get probabilities for all categories.
                 probabilities = self.model.predict(
                     batch, verbose=0
-                )
+                )[0]
 
-                predicted_index = int(
-                    np.argmax(probabilities[0])
-                )
+                # Find the category with the highest probability.
+                predicted_index = int(np.argmax(probabilities))
+                predicted_category = self.classes[predicted_index]
 
-                predicted_class = self.classes[predicted_index]
-
-                results[os.path.basename(image_path)] = (
-                    predicted_class
-                )
+                results[os.path.basename(image_path)] = {
+                    "predicted_category": predicted_category,
+                    "probabilities": {
+                        category: round(float(probabilities[i]), 6)
+                        for i, category in enumerate(self.classes)
+                    }
+                }
 
             except Exception as exc:
                 # Do not silently classify unreadable images.

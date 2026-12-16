@@ -37,9 +37,9 @@ class LLMRunner(ABC):
         self.classes = ast.literal_eval(runner_config['training_categories'])
 
     def get_output_json_filename(self):
-        model_name = self.runner_config.get("model_file", 'undefined_model.pth')
+        predict_from_model_name = self.runner_config.get("predict_from_model_file", 'undefined_model.pth')
         current_time = datetime.now().strftime("%H.%M.%S")
-        return f"{current_time}_{model_name}.json"
+        return f"{current_time}_{predict_from_model_name}.json"
 
     def save_results(self, results):
         output_json_filename = self.get_output_json_filename()
